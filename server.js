@@ -3,7 +3,6 @@ const express = require('express');
 const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
 const bodyParser = require('body-parser');
 const cors = require('cors');
-
 const app = express();
 const port = process.env.PORT || 3000;
 
@@ -27,7 +26,6 @@ app.post('/create-payment-sheet', async (req, res) => {
   try {
     console.log("Requête reçue pour /create-payment-sheet:", req.body);
     const { amount, currency, videoId } = req.body;
-
     if (!amount || !currency || !videoId) {
       console.error("Paramètres manquants pour /create-payment-sheet:", req.body);
       return res.status(400).json({ error: "Paramètres manquants: amount, currency, videoId" });
@@ -43,7 +41,7 @@ app.post('/create-payment-sheet', async (req, res) => {
     console.log("Clé éphémère créée");
 
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(parseFloat(amount) * 100),
+      amount: Math.round(parseFloat(amount) * 100), // Convertit le montant en cents
       currency: currency,
       customer: customer.id,
       payment_method_types: ['card'],
@@ -57,7 +55,6 @@ app.post('/create-payment-sheet', async (req, res) => {
       customer: customer.id,
       publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
     });
-
   } catch (error) {
     console.error("Erreur détaillée dans /create-payment-sheet:", error);
     res.status(500).json({ error: error.message || "Erreur interne du serveur." });
@@ -69,7 +66,6 @@ app.post('/create-payment-sheet-products', async (req, res) => {
   try {
     console.log("Requête reçue pour /create-payment-sheet-products:", req.body);
     const { amount, currency } = req.body;
-
     if (!amount || !currency) {
       console.error("Paramètres manquants pour /create-payment-sheet-products:", req.body);
       return res.status(400).json({ error: "Paramètres manquants: amount, currency" });
@@ -84,8 +80,9 @@ app.post('/create-payment-sheet-products', async (req, res) => {
     );
     console.log("Clé éphémère créée");
 
+    // Utilise directement la valeur envoyée (en cents)
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(parseFloat(amount) * 100),
+      amount: amount, // Utilise directement la valeur envoyée (3200 cents)
       currency: currency,
       customer: customer.id,
       payment_method_types: ['card'],
@@ -99,7 +96,6 @@ app.post('/create-payment-sheet-products', async (req, res) => {
       customer: customer.id,
       publishableKey: process.env.STRIPE_PUBLISHABLE_KEY,
     });
-
   } catch (error) {
     console.error("Erreur détaillée dans /create-payment-sheet-products:", error);
     res.status(500).json({ error: error.message || "Erreur interne du serveur." });
